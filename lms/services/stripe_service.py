@@ -30,7 +30,7 @@ def create_checkout_session(payment_obj, success_url, cancel_url):
     payment_obj: экземпляр модели Payment (уже сохранены stripe_price_id).
     """
     session = stripe.checkout.Session.create(
-        allowed_payment_method_types=['card'],
+        payment_method_types=['card'],
         line_items=[{
             'price': payment_obj.stripe_price_id,
             'quantity': 1,
