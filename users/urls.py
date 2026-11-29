@@ -17,5 +17,5 @@ urlpatterns = [
     path('users/', UserListAPIView.as_view(), name='user-list'),
     path('users/<int:pk>/', UserRetrieveUpdateAPIView.as_view(), name='user-list-detail'),
     path('users/<int:pk>/delete/', UserDestroyAPIView.as_view(), name='user-delete'),
-    path('payments/', PaymentListAPIView.as_view(), name='payment-list'),
+    path('payments/history/', PaymentListAPIView.as_view(), name='payment-list'),
 ]
