@@ -151,6 +151,7 @@ class SubscriptionToggleAPIView(APIView):
             ),
             description="Ссылка на страницу оплаты Stripe",
         ),
+        status.HTTP_404_NOT_FOUND: OpenApiResponse(description="Курс не найден"),
         status.HTTP_502_BAD_GATEWAY: OpenApiResponse(description="Ошибка Stripe"),
     },
     tags=["Оплата"],
@@ -203,6 +204,26 @@ class PaymentCreateAPIView(APIView):
     summary="Статус платежа",
     description="Обращается к Stripe (Session Retrieve) по id сессии, "
                 "синхронизирует статус с моделью и возвращает результат.",
+    responses={
+        status.HTTP_200_OK: OpenApiResponse(
+            response=inline_serializer(
+                name='PaymentStatusResponse',
+                fields={
+                    'payment_id': serializers.IntegerField(),
+                    'stripe_status': serializers.CharField(),
+                    'local_status': serializers.CharField(),
+                },
+            ),
+            description="Статус из Stripe и локальный статус платежа после синхронизации",
+        ),
+        status.HTTP_400_BAD_REQUEST: OpenApiResponse(
+            description="Сессия оплаты ещё не создана (нет stripe_session_id)"
+        ),
+        status.HTTP_404_NOT_FOUND: OpenApiResponse(description="Платёж не найден"),
+        status.HTTP_502_BAD_GATEWAY: OpenApiResponse(
+            description="Не удалось получить статус сессии в Stripe"
+        ),
+    },
     tags=["Оплата"],
 )
 class PaymentStatusAPIView(APIView):
