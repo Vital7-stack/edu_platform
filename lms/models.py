@@ -16,6 +16,11 @@ class Course(models.Model):
         related_name='courses',
     )
 
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name='Дата последнего обновления',
+    )
+
     def __str__(self):
         return self.name
 

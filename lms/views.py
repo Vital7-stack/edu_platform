@@ -13,6 +13,9 @@ from lms.models import Course, Lesson, Subscription, Payment
 from lms.permissions import IsModerator, IsOwner
 from lms.serializers import CourseSerializer, LessonSerializer, PaymentCreateSerializer
 from lms.services.stripe_service import create_stripe_product_and_price, create_checkout_session
+from datetime import timedelta
+from django.utils import timezone
+from lms.tasks import send_course_update_notification
 
 
 @extend_schema(
@@ -35,6 +38,17 @@ class CourseViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+    def perform_update(self, serializer):
+        # Проверяем ДО сохранения: updated_at пока старый
+        course = self.get_object()
+        need_notify = timezone.now() - course.updated_at > timedelta(hours=4)
+
+        serializer.save()  # auto_now обновит updated_at
+
+        # Задача вызывается строго после успешного обновления
+        if need_notify:
+            send_course_update_notification.delay(course.id)
 
     def get_permissions(self):
         if self.action in ('create', 'destroy'):
@@ -83,6 +97,15 @@ class LessonRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
     """GET/PUT/PATCH/DELETE /lessons/<pk>/ — один урок."""
 
     serializer_class = LessonSerializer
+
+    def perform_update(self, serializer):
+        lesson = serializer.save()
+        course = lesson.course
+
+        # Уведомляем, только если курс не обновлялся более 4 часов
+        if timezone.now() - course.updated_at > timedelta(hours=4):
+            course.save()  # auto_now зафиксирует время обновления курса
+            send_course_update_notification.delay(course.id)
 
     def get_queryset(self):
         user = self.request.user
