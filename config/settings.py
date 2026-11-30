@@ -203,6 +203,6 @@ from celery.schedules import crontab
 CELERY_BEAT_SCHEDULE = {
     'block-inactive-users-daily': {
         'task': 'users.tasks.block_inactive_users',
-        'schedule': crontab(hour='0', minute='0'),  # каждый день в 00:00
+        'schedule': crontab(hour='0', minute='0'),
     },
 }
