@@ -77,7 +77,9 @@ class LessonListCreateAPIView(ListCreateAPIView):
         return Lesson.objects.filter(owner=user)
 
     def perform_create(self, serializer):
-        serializer.save(owner=self.request.user)
+        lesson = serializer.save(owner=self.request.user)
+        # Любое изменение урока = обновление курса: фиксируем время
+        Course.objects.filter(pk=lesson.course_id).update(updated_at=timezone.now())
 
     def get_permissions(self):
         if self.request.method == 'POST':
@@ -102,10 +104,21 @@ class LessonRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
         lesson = serializer.save()
         course = lesson.course
 
-        # Уведомляем, только если курс не обновлялся более 4 часов
-        if timezone.now() - course.updated_at > timedelta(hours=4):
-            course.save()  # auto_now зафиксирует время обновления курса
+        # Проверяем ДО обновления: updated_at курса пока старый
+        need_notify = timezone.now() - course.updated_at > timedelta(hours=4)
+
+        # Обновляем updated_at при КАЖДОМ изменении урока,
+        # независимо от того, уйдёт уведомление или нет
+        Course.objects.filter(pk=course.pk).update(updated_at=timezone.now())
+
+        if need_notify:
             send_course_update_notification.delay(course.id)
+
+    def perform_destroy(self, instance):
+        course_id = instance.course_id
+        instance.delete()
+        # Удаление урока тоже меняет материалы курса
+        Course.objects.filter(pk=course_id).update(updated_at=timezone.now())
 
     def get_queryset(self):
         user = self.request.user
