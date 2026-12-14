@@ -30,10 +30,12 @@ services:
     env_file: .env
     environment:
       DB_HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
     ports:
       - "8000:8000"
     volumes:
       - ./staticfiles:/app/staticfiles
+      - ./media:/app/media
     depends_on:
       db:
         condition: service_healthy
@@ -46,6 +48,7 @@ services:
     env_file: .env
     environment:
       DB_HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
     command: celery -A config worker -l INFO
     depends_on:
       db:
@@ -59,6 +62,7 @@ services:
     env_file: .env
     environment:
       DB_HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
     command: celery -A config beat -l INFO
     depends_on:
       db:
