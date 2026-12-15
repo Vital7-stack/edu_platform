@@ -1,0 +1,25 @@
+# edu_platform
+
+Платформа онлайн-обучения на Django + DRF.
+
+## Запуск проекта
+
+1. Создайте файл `.env` на основе шаблона `.env.sample` и заполните его своими значениями.
+
+2. Запустите все сервисы:
+
+   docker compose up -d --build
+
+   Миграции применятся автоматически при старте контейнера app.
+
+3. Создайте суперпользователя (если нужно входить в админку):
+
+   docker compose exec app python manage.py createsuperuser
+
+4. Соберите статику:
+
+   docker compose exec app python manage.py collectstatic
+
+## Где что смотреть
+
+- Админка Django: http://localhost:8000/admin/

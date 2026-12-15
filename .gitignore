@@ -6,3 +6,6 @@ media/
 .env
 .idea/
 .vscode/
+.coverage
+coverage.txt
+staticfiles/

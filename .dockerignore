@@ -1,0 +1,13 @@
+venv/
+.git/
+__pycache__/
+*.pyc
+.env
+.coverage
+celerybeat-schedule*
+.pytest_cache/
+coverage.txt
+htmlcov/
+staticfiles/
+media/
+docker-compose.yml
