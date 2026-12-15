@@ -23,4 +23,3 @@
 ## Где что смотреть
 
 - Админка Django: http://localhost:8000/admin/
-- Swagger (документация API): http://localhost:8000/api/docs/

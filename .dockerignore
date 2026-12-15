@@ -6,3 +6,8 @@ __pycache__/
 .coverage
 celerybeat-schedule*
 .pytest_cache/
+coverage.txt
+htmlcov/
+staticfiles/
+media/
+docker-compose.yml
