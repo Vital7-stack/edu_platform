@@ -23,3 +23,10 @@
 ## Где что смотреть
 
 - Админка Django: http://localhost:8000/admin/
+
+## Деплой на сервер
+
+Проект развёрнут на удалённом сервере (Ubuntu, Yandex Cloud): gunicorn + nginx,
+доступен по http://51.250.10.152. Секреты — в GitHub Secrets и переменных
+окружения (шаблон — `.env.template`). CI/CD: GitHub Actions — при push в `main`
+прогоняются тесты (PostgreSQL) и flake8, затем автоматический деплой по SSH.
