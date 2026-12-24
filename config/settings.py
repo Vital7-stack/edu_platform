@@ -10,9 +10,11 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = "django-insecure-^(vimf7$z$6^@-n9t7riq*5z&8klxyca=755)myx4jf3o$2f93"
-DEBUG = True
-ALLOWED_HOSTS = []
+SECRET_KEY = os.getenv(
+    "SECRET_KEY", "django-insecure-fallback-key-for-local-dev"
+)
+DEBUG = os.getenv("DEBUG", "True").lower() == "true"
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
