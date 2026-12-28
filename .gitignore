@@ -9,3 +9,6 @@ media/
 .coverage
 coverage.txt
 staticfiles/
+htmlcov/
+celerybeat-schedule*
+.pytest_cache/
