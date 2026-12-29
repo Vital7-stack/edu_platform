@@ -11,3 +11,4 @@ htmlcov/
 staticfiles/
 media/
 docker-compose.yml
+db.sqlite3

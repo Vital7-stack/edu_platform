@@ -2,31 +2,75 @@
 
 Платформа онлайн-обучения на Django + DRF.
 
-## Запуск проекта
+## Стек
 
-1. Создайте файл `.env` на основе шаблона `.env.sample` и заполните его своими значениями.
+- Django + DRF, Gunicorn
+- PostgreSQL 16
+- Redis 7 (брокер Celery)
+- Celery (worker + beat)
+- Nginx 1.25 (раздача статики и медиа)
+- Docker Compose — все сервисы запускаются одной командой
 
-2. Запустите все сервисы:
+## Запуск локально
+
+1. Склонируйте репозиторий и перейдите в каталог проекта.
+
+2. Создайте файл `.env` на основе шаблона `.env.template` и заполните
+   своими значениями (настройки БД, SECRET_KEY, DEBUG и т.д.).
+
+3. Запустите все сервисы одной командой:
 
    docker compose up -d --build
 
-   Миграции применятся автоматически при старте контейнера app.
+   Миграции применяются автоматически при старте контейнера app.
 
-3. Создайте суперпользователя (если нужно входить в админку):
+4. Создайте суперпользователя (для входа в админку):
 
    docker compose exec app python manage.py createsuperuser
 
-4. Соберите статику:
+5. Откройте в браузере:
 
-   docker compose exec app python manage.py collectstatic
+   - Админка Django: http://localhost:8000/admin/
 
-## Где что смотреть
+## Запуск тестов
 
-- Админка Django: http://localhost:8000/admin/
+Тесты запускаются автоматически в GitHub Actions, локально можно так:
 
-## Деплой на сервер
+   docker compose run --rm app python manage.py test
 
-Проект развёрнут на удалённом сервере (Ubuntu, Yandex Cloud): gunicorn + nginx,
-доступен по http://51.250.10.152. Секреты — в GitHub Secrets и переменных
-окружения (шаблон — `.env.template`). CI/CD: GitHub Actions — при push в `main`
-прогоняются тесты (PostgreSQL) и flake8, затем автоматический деплой по SSH.
+Линтинг: flake8 (конфигурация — в файле .flake8).
+
+## Настройка CI/CD и деплоя на сервер
+
+Workflow — `.github/workflows/deploy-ci.yml`:
+
+1. На каждый push в ветки develop/main и на pull request'ы:
+   - тесты Django на PostgreSQL 16,
+   - линтинг flake8,
+   - сборка Docker-образа приложения.
+
+2. При push в main после успешных проверок запускается джоба deploy:
+   - подключение к серверу по SSH (appleboy/ssh-action),
+   - git pull свежего кода,
+   - docker compose up -d --build (перезапуск контейнеров).
+
+### Секреты GitHub (Settings → Secrets and variables → Actions)
+
+- SSH_HOST — IP сервера
+- SSH_USER — пользователь SSH
+- SSH_KEY — приватный SSH-ключ
+
+### Подготовка сервера
+
+- Ubuntu + установленные Docker и Docker Compose
+- SSH-доступ по ключу, публичная часть ключа в authorized_keys
+- Клон репозитория на сервере (по HTTPS), путь используется в deploy-джобе
+- Открытые порты: 22 (SSH), 80 (HTTP)
+- Старые службы (gunicorn.service, системный nginx) остановлены
+  и отключены, чтобы не занимали порты контейнеров
+
+## Деплой
+
+Деплой выполняется автоматически: любое слияние изменений в main
+запускает pipeline, и после успешных проверок приложение обновляется
+на сервере без ручных действий.
